@@ -8,7 +8,7 @@ platforms = ["osx-arm64", "linux-64"]
 
 [dependencies]
 # The C++ toolchain for the extension. Mojo is not here: the bridge is its own
-# workspace under mojo/, because it needs the max-nightly channel and a pin
+# workspace under mojo/, because it needs the max channel and a pin
 # this build has no reason to inherit.
 cmake = ">=3.29,<4"
 ninja = ">=1.12,<2"
