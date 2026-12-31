@@ -2,12 +2,12 @@
 --
 -- Run it from this directory, with the extension built:
 --
---     ../../build/release/duckdb -unsigned < tour.sql
+--     duckdb -unsigned < tour.sql
 --
 -- or one query at a time from run.sh's shell. The dataset is invented by
 -- generate.py and every claim below is checkable against data/truth.csv.
 
-LOAD '../../build/release/extension/mlake/mlake.duckdb_extension';
+LOAD '../../build/extension/mlake/mlake.duckdb_extension';
 
 CREATE VIEW sensors    AS SELECT * FROM read_csv('data/sensors.csv');
 CREATE VIEW recordings AS SELECT * FROM read_parquet('data/recordings.parquet');

@@ -15,8 +15,6 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - uses: prefix-dev/setup-pixi@v0.10.2
         with:
@@ -27,25 +25,23 @@ jobs:
       - name: Install uv
         run: curl -LsSf https://astral.sh/uv/install.sh | sh
 
-      # The Mojo bridge is built from the working trees of the other magmalake
-      # repos, which are not here. Check them out beside this one so the
-      # include paths in mojo/pixi.toml resolve.
-      - name: Check out the Mojo read stack
-        run: |
-          cd ..
-          for repo in iceberg.mojo parquet.mojo arrow-mlake.mojo memory-region.mojo avro.mojo deflate.mojo \
-                      thrift.mojo zstd.mojo snappy.mojo lz4.mojo brotli.mojo \
-                      hashes.mojo roaring.mojo objectstore.mojo evloop.mojo threads.mojo; do
-            git clone --quiet --depth 1 https://github.com/magmalake/$repo.git
-          done
+      # The extension is compiled from the working trees of the other
+      # libraries, which are not here. Clone them beside this checkout.
+      - name: Check out the Mojo libraries
+        run: bash scripts/siblings.sh
 
-      - name: Build the bridge and the extension
-        run: pixi run build
+      - name: Audio kernels
+        run: pixi run test-mojo
 
       - name: SQL tests against a PyIceberg fixture
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           pixi run test
+
+      - name: The soundlake example, checked against numpy
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          pixi run example
 
   # Imports: no cycles between modules, and each name imported from the
   # module that defines it (github.com/magmalake/customs).

@@ -42,9 +42,9 @@ over the column that pass produced — possible only because the feature is an
 ## Run it
 
 ```sh
-pixi run build        # in the repository root: the extension and the bridge
-./run.sh              # generate the dataset, check it against numpy, take the tour
-./run.sh bench        # and time it against the alternatives
+pixi run example          # in the repository root: build, generate the dataset,
+                          # check it against numpy, take the tour
+pixi run example bench    # and time it against the alternatives
 ```
 
 `tour.sql` is the eight queries in order, with the reasoning in the comments.
@@ -81,29 +81,29 @@ different order.
 
 ## Is it fast?
 
-`bench.py`, 1152 clips, 74 MB of PCM, M4, DuckDB 1.4.1. Same query, same
+`bench.py`, 1152 clips, 74 MB of PCM, M4, DuckDB 2.0.1. Same query, same
 answer, four ways of getting the column:
 
 ```
 ── rms_db — one pass over the samples ─────────────
-  mojo          1 thread       67.6 ms     17047 clips/s    1.00x
-  py-arrow      1 thread       90.7 ms     12702 clips/s    0.75x
-  py-native     1 thread      129.8 ms      8877 clips/s    0.52x
-  fetch+numpy   1 thread       93.8 ms     12278 clips/s    0.72x
-  mojo         10 threads      13.8 ms     83340 clips/s    4.89x
-  py-arrow     10 threads      45.5 ms     25336 clips/s    1.49x
-  py-native    10 threads     148.8 ms      7742 clips/s    0.45x
-  fetch+numpy  10 threads      51.7 ms     22287 clips/s    1.31x
+  mojo          1 thread       73.9 ms     15581 clips/s    1.00x
+  py-arrow      1 thread       98.1 ms     11747 clips/s    0.75x
+  py-native     1 thread       96.2 ms     11975 clips/s    0.77x
+  fetch+numpy   1 thread      100.5 ms     11457 clips/s    0.74x
+  mojo         10 threads      14.4 ms     79954 clips/s    5.13x
+  py-arrow     10 threads      43.0 ms     26795 clips/s    1.72x
+  py-native    10 threads      42.0 ms     27428 clips/s    1.76x
+  fetch+numpy  10 threads      51.5 ms     22389 clips/s    1.44x
 
 ── centroid_hz — sixty-odd FFTs per clip ──────────
-  mojo          1 thread      271.7 ms      4240 clips/s    1.00x
-  py-arrow      1 thread      276.7 ms      4163 clips/s    0.98x
-  py-native     1 thread      318.6 ms      3616 clips/s    0.85x
-  fetch+numpy   1 thread      279.8 ms      4117 clips/s    0.97x
-  mojo         10 threads      57.3 ms     20099 clips/s    4.74x
-  py-arrow     10 threads     110.1 ms     10459 clips/s    2.47x
-  py-native    10 threads     195.5 ms      5894 clips/s    1.39x
-  fetch+numpy  10 threads     235.2 ms      4899 clips/s    1.16x
+  mojo          1 thread      281.8 ms      4088 clips/s    1.00x
+  py-arrow      1 thread      269.3 ms      4278 clips/s    1.05x
+  py-native     1 thread      267.3 ms      4309 clips/s    1.05x
+  fetch+numpy   1 thread      271.7 ms      4239 clips/s    1.04x
+  mojo         10 threads      53.3 ms     21631 clips/s    5.29x
+  py-arrow     10 threads      97.5 ms     11816 clips/s    2.89x
+  py-native    10 threads      95.7 ms     12032 clips/s    2.94x
+  fetch+numpy  10 threads     222.2 ms      5185 clips/s    1.27x
 ```
 
 Two different stories. **On one thread the Fourier transform is a tie** —
@@ -111,8 +111,8 @@ numpy's is pocketfft and a hand-written transform has no business beating it.
 (Reaching parity took a real-input packing: the textbook complex transform this
 started as was 2x slower, which is exactly the 2x it was wasting.) **With
 threads it is not close**, because DuckDB calls the extension from every worker
-and there is no interpreter state to serialise on: 4.9x across ten cores
-against 2.5x for the best Python UDF.
+and there is no interpreter state to serialise on: 5.3x across ten cores
+against 2.9x for the best Python UDF.
 
 So the win is not "Mojo beats numpy at FFTs". It is that a kernel compiled into
 the database parallelises with the query and does not cross a language boundary
@@ -124,7 +124,7 @@ the database parallelises with the query and does not cross a language boundary
 |---|---|---|
 | decode + four features | 331 lines (`dsp.mojo`, `wav.mojo`) | 64 lines (`reference.py`) |
 | what that leans on | nothing | `numpy` 24 MB, `wave` from the stdlib |
-| shipped as | `libmlake_bridge.dylib`, 2.1 MB | an interpreter and its site-packages |
+| shipped as | `mlake.duckdb_extension`, 5.1 MB with the Iceberg reader | an interpreter and its site-packages |
 
 The Mojo is five times the source because it is doing the work rather than
 delegating it: chunk-walking the RIFF container that Python's `wave` module
