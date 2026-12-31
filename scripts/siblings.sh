@@ -16,6 +16,6 @@ if [ ! -d duckdb.mojo ]; then
 	git -C duckdb.mojo checkout --quiet FETCH_HEAD
 fi
 for lib in iceberg parquet arrow-mlake memory-region avro deflate thrift zstd \
-	snappy lz4 brotli hashes roaring objectstore evloop threads libc; do
+	snappy lz4 brotli hashes roaring objectstore evloop threads libc tls; do
 	[ -d "$lib.mojo" ] || git clone --quiet --depth 1 "https://github.com/magmalake/$lib.mojo.git"
 done

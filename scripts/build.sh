@@ -11,7 +11,7 @@ SIBLINGS="${SIBLINGS:-..}"
 # iceberg is the read stack; the rest are what it and parquet import.
 INCLUDES=(-I src -I "$SIBLINGS/duckdb.mojo")
 for lib in iceberg parquet arrow-mlake memory-region avro deflate thrift zstd \
-	snappy lz4 brotli hashes roaring objectstore evloop threads libc; do
+	snappy lz4 brotli hashes roaring objectstore evloop threads libc tls; do
 	[ -d "$SIBLINGS/$lib.mojo/src" ] || { echo "missing $SIBLINGS/$lib.mojo: run scripts/siblings.sh" >&2; exit 1; }
 	INCLUDES+=(-I "$SIBLINGS/$lib.mojo/src")
 done
