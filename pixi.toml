@@ -8,11 +8,11 @@ platforms = ["osx-arm64", "linux-64"]
 
 [dependencies]
 mojo = "==1.3.0"
-# duckdb.mojo's bindings are compiled against this emberserde.
-emberserde = "==0.2.2"
 # The extension talks to DuckDB's V2 C API, which is unstable: a build loads
 # only in this exact DuckDB. examples/soundlake/requirements.txt pins the same.
 duckdb-cli = "==2.0.1"
+# https://github.com/sbrunk/duckdb.mojo. Each release is for one DuckDB version.
+duckdb-mojo = "==0.2.2"
 python = ">=3.12,<3.14"
 
 [tasks]

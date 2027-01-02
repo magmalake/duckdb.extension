@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 SIBLINGS="${SIBLINGS:-..}"
 
 # iceberg is the read stack; the rest are what it and parquet import.
-INCLUDES=(-I src -I "$SIBLINGS/duckdb.mojo")
+INCLUDES=(-I src)
 for lib in iceberg parquet arrow-mlake memory-region avro deflate thrift zstd \
 	snappy lz4 brotli hashes roaring objectstore evloop threads libc tls; do
 	[ -d "$SIBLINGS/$lib.mojo/src" ] || { echo "missing $SIBLINGS/$lib.mojo: run scripts/siblings.sh" >&2; exit 1; }
@@ -22,6 +22,7 @@ mkdir -p "$(dirname "$OUT")"
 # Built beside the real name and moved, so a failed build cannot leave a
 # library without the footer DuckDB checks.
 mojo build --emit shared-lib ${MOJO_TARGET_FLAGS:-} "${INCLUDES[@]}" src/mlake.mojo -o "$OUT.tmp"
-python "$SIBLINGS/duckdb.mojo/scripts/append_extension_metadata.py" "$OUT.tmp" --abi-type C_STRUCT_UNSTABLE
+DUCKDB_VERSION="$(duckdb --version | cut -d" " -f1)"
+python scripts/append_extension_metadata.py "$OUT.tmp" --abi-type C_STRUCT_UNSTABLE --duckdb-version "$DUCKDB_VERSION"
 mv "$OUT.tmp" "$OUT"
 echo "built $OUT"

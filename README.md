@@ -97,8 +97,8 @@ pixi run duckdb -unsigned -cmd "LOAD 'build/extension/mlake/mlake.duckdb_extensi
 
 **The build loads only in DuckDB 2.0.1.** DuckDB's V2 C API is not stable yet,
 so an extension that uses it is tied to one version. To move, change
-`duckdb-cli` in `pixi.toml`, `duckdb` in `examples/soundlake/requirements.txt`
-and the duckdb.mojo revision in `scripts/siblings.sh` together.
+`duckdb-cli` and `duckdb-mojo` in `pixi.toml` and `duckdb` in
+`examples/soundlake/requirements.txt` together.
 
 ## What is not here
 
