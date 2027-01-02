@@ -28,7 +28,9 @@ TOLERANCE = {
     # figures are logs of such a sum, so they are tighter still.
     "duration_s": 0.0,
     "rms_db": 1e-9,
-    "peak_db": 0.0,
+    # The peak is one sample, so it is exact, but the two sides' log10 can round
+    # the last bit differently. Being one 16-bit step off is at least 2.6e-4 dB.
+    "peak_db": 1e-9,
     "zcr": 0.0,
     # A centroid is a ratio of two sums over 513 bins, each the result of ten
     # butterfly stages. This is the one place the two transforms can differ.

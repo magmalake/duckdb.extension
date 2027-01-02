@@ -102,7 +102,7 @@ def run_sql(con, sql: str):
 def fetch_and_loop(con, name: str):
     """What a data scientist writes first: get the blobs, loop over them."""
     compute = _python_feature(name)
-    blobs = con.execute("SELECT clip FROM recordings").fetch_arrow_table().column("clip")
+    blobs = con.execute("SELECT clip FROM recordings").to_arrow_table().column("clip")
     values = [compute(v) for v in blobs.to_pylist()]
     live = [v for v in values if v is not None]
     return (len(live), round(float(np.mean(live)), 9))

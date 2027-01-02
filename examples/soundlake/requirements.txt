@@ -1,5 +1,5 @@
-# duckdb is pinned to the version in the duckdb/ submodule: an extension built
-# against one version's internals will not load into another.
-duckdb==1.4.1
+# The extension loads only in the DuckDB it was built for: keep this at
+# pixi.toml's duckdb-cli version.
+duckdb==2.0.1
 numpy>=1.26
 pyarrow>=21
